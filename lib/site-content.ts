@@ -124,8 +124,8 @@ export type SiteContentMap = Record<Locale, LocaleSiteContent>;
 export const defaultSiteContent: SiteContentMap = {
   pl: {
     header: {
-      brandTitle: "ZTL Poznań AWF",
-      brandSubtitle: "Folk Dance Ensemble",
+      brandTitle: "Zespół Tańca Ludowego Poznań AWF",
+      brandSubtitle: "",
       navAbout: "O nas",
       navContactBusiness: "Kontakt dla firm",
       navNews: "Aktualności",
@@ -289,8 +289,8 @@ export const defaultSiteContent: SiteContentMap = {
   },
   en: {
     header: {
-      brandTitle: "ZTL Poznań AWF",
-      brandSubtitle: "Folk Dance Ensemble",
+      brandTitle: "Folk Dance Ensemble AWF Poznań",
+      brandSubtitle: "",
       navAbout: "About",
       navContactBusiness: "Business contact",
       navNews: "News",
@@ -460,6 +460,23 @@ function normalizeImagePath(value: string) {
   return value.replace(/^\/images\/(final\d+)\.jpe?g$/i, "/images/$1.webp");
 }
 
+function normalizeHeader(
+  defaults: LocaleSiteContent["header"],
+  partial?: Partial<LocaleSiteContent["header"]>,
+): LocaleSiteContent["header"] {
+  const merged = { ...defaults, ...(partial ?? {}) };
+
+  const isLegacyShortTitle = /^ztl\s+pozna[nń]\s+awf$/i.test(merged.brandTitle.trim());
+  if (isLegacyShortTitle) {
+    merged.brandTitle = defaults.brandTitle;
+    if (/^folk\s+dance\s+ensemble$/i.test(merged.brandSubtitle.trim())) {
+      merged.brandSubtitle = defaults.brandSubtitle;
+    }
+  }
+
+  return merged;
+}
+
 function mergeLocaleContent(
   defaults: LocaleSiteContent,
   partial?: Partial<LocaleSiteContent> | null,
@@ -469,7 +486,7 @@ function mergeLocaleContent(
   }
 
   return {
-    header: { ...defaults.header, ...(partial.header ?? {}) },
+    header: normalizeHeader(defaults.header, partial.header),
     hero: {
       ...defaults.hero,
       ...(partial.hero ?? {}),

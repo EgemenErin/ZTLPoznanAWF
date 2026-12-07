@@ -13,6 +13,14 @@ import { getAdminCommentNotifications, getCurrentProfile } from "@/lib/forum";
 import { copy, type Locale } from "@/lib/i18n";
 import { getSiteContent } from "@/lib/site-content-server";
 
+function splitStackedBrand(title: string) {
+  const match = title
+    .trim()
+    .match(/^(Zespół\s+Tańca\s+Ludowego|Folk\s+Dance\s+Ensemble)\s+(.+)$/i);
+  if (!match) return null;
+  return { primary: match[1], secondary: match[2] };
+}
+
 export async function SiteHeader({ locale }: { locale: Locale }) {
   const t = copy[locale].nav;
   const isEn = locale === "en";
@@ -21,6 +29,7 @@ export async function SiteHeader({ locale }: { locale: Locale }) {
     getSiteContent(),
   ]);
   const headerCopy = siteContent[locale].header;
+  const stackedBrand = splitStackedBrand(headerCopy.brandTitle);
   const canSeeAdmin = profile?.role === "admin" || profile?.role === "moderator";
   const navItems = [
     { href: "/#about", label: headerCopy.navAbout || t.about },
@@ -37,37 +46,56 @@ export async function SiteHeader({ locale }: { locale: Locale }) {
 
   return (
     <header className="sticky top-0 z-40 border-b border-ink/10 bg-paper/80 backdrop-blur-xl animate-in">
-      <div className="container flex h-20 items-center justify-between gap-4">
-        <Link href="/" className="flex items-center gap-3" aria-label={headerCopy.brandTitle}>
+      <div className="container flex h-20 items-center justify-between gap-3 sm:gap-4">
+        <Link
+          href="/"
+          className="group flex min-w-0 items-center gap-2.5 sm:gap-3.5"
+          aria-label={headerCopy.brandTitle}
+        >
           <Image
             src="/logo/ztllogo.png"
             alt="Logo ZTL Poznań AWF"
             width={56}
             height={56}
-            className="h-14 w-14"
+            className="h-11 w-11 shrink-0 sm:h-14 sm:w-14"
             priority
           />
-          <div className="hidden leading-tight sm:block">
-            <p className="font-serif text-xl font-semibold">{headerCopy.brandTitle}</p>
-            <p className="text-xs uppercase tracking-[0.24em] text-ink/55">
-              {headerCopy.brandSubtitle}
-            </p>
-          </div>
+          {stackedBrand ? (
+            <div className="min-w-0 leading-tight">
+              <p className="truncate font-serif text-[clamp(1rem,0.9rem+0.45vw,1.25rem)] font-semibold leading-[1.1] tracking-[-0.01em] text-ink transition-colors group-hover:text-wine">
+                {stackedBrand.primary}
+              </p>
+              <p className="mt-0.5 truncate text-[10px] font-medium uppercase tracking-[0.2em] text-ink/55 sm:text-xs sm:tracking-[0.24em]">
+                {stackedBrand.secondary}
+              </p>
+            </div>
+          ) : (
+            <div className="hidden min-w-0 leading-tight sm:block">
+              <p className="font-serif text-xl font-semibold transition-colors group-hover:text-wine">
+                {headerCopy.brandTitle}
+              </p>
+              {headerCopy.brandSubtitle ? (
+                <p className="text-xs uppercase tracking-[0.24em] text-ink/55">
+                  {headerCopy.brandSubtitle}
+                </p>
+              ) : null}
+            </div>
+          )}
         </Link>
 
-        <nav className="hidden items-center gap-7 text-sm font-semibold uppercase tracking-[0.14em] text-ink/70 lg:flex">
+        <nav className="hidden shrink-0 items-center gap-6 text-sm font-semibold uppercase tracking-[0.14em] text-ink/70 lg:flex xl:gap-7">
           {navItems.map((item) => (
             <Link
               key={item.href}
               href={item.href}
-              className="nav-motion-link transition hover:text-wine"
+              className="nav-motion-link whitespace-nowrap transition hover:text-wine"
             >
               {item.label}
             </Link>
           ))}
         </nav>
 
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
           {canSeeAdmin ? (
             <AdminSectionQuickEdit
               section="header"
